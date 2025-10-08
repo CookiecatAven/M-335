@@ -1,17 +1,17 @@
-import React, { useMemo, useState } from "react";
-import { View, Text, Pressable, StyleSheet, ActivityIndicator, Alert } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import React, {useMemo, useState} from "react";
+import {View, Text, Pressable, StyleSheet, ActivityIndicator, Alert} from "react-native";
+import {SafeAreaView} from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const CATEGORIES = ["Tiere", "Natur", "Fantasie", "Architektur", "Emotion", "Abstrakt"];
 
-export default function IdeaGeneratorScreen({ navigation }: { navigation: any }) {
+export default function IdeaGeneratorScreen({navigation}: { navigation: any }) {
     const [selected, setSelected] = useState<Record<string, boolean>>({});
     const [loading, setLoading] = useState(false);
     const [idea, setIdea] = useState("");
 
     const chosen = useMemo(() => CATEGORIES.filter((c) => selected[c]), [selected]);
-    const toggle = (k: string) => setSelected((p) => ({ ...p, [k]: !p[k] }));
+    const toggle = (k: string) => setSelected((p) => ({...p, [k]: !p[k]}));
 
     const goBack = () => {
         if (navigation?.canGoBack?.()) navigation.goBack();
@@ -25,7 +25,7 @@ export default function IdeaGeneratorScreen({ navigation }: { navigation: any })
                 model: "openai",
                 seed: Date.now() % 100000,
                 messages: [
-                    { role: "system", content: "Du gibst kurze, prägnante Kunst-Ideen auf Deutsch." },
+                    {role: "system", content: "Du gibst kurze, prägnante Kunst-Ideen auf Deutsch."},
                     {
                         role: "user",
                         content: [
@@ -39,7 +39,7 @@ export default function IdeaGeneratorScreen({ navigation }: { navigation: any })
             };
             const res = await fetch("https://text.pollinations.ai/openai", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: {"Content-Type": "application/json"},
                 body: JSON.stringify(body),
             });
             const json = await res.json();
@@ -79,7 +79,7 @@ export default function IdeaGeneratorScreen({ navigation }: { navigation: any })
                         <Text style={styles.backArrow}>←</Text>
                     </Pressable>
                     <Text style={styles.headerTitle}>Idee generieren</Text>
-                    <View style={{ width: 28 }} />
+                    <View style={{width: 28}}/>
                 </View>
 
 
@@ -96,11 +96,12 @@ export default function IdeaGeneratorScreen({ navigation }: { navigation: any })
                     </View>
 
                     <Pressable
-                        style={[styles.primaryBtn, loading && { opacity: 0.7 }]}
+                        style={[styles.primaryBtn, loading && {opacity: 0.7}]}
                         onPress={generateIdea}
                         disabled={loading}
                     >
-                        {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>Idee generieren</Text>}
+                        {loading ? <ActivityIndicator color="#fff"/> :
+                            <Text style={styles.primaryText}>Idee generieren</Text>}
                     </Pressable>
 
                     <View style={styles.resultBox}>
@@ -109,7 +110,7 @@ export default function IdeaGeneratorScreen({ navigation }: { navigation: any })
                 </View>
 
                 <Pressable
-                    style={[styles.secondaryBtn, loading && { opacity: 0.7 }]}
+                    style={[styles.secondaryBtn, loading && {opacity: 0.7}]}
                     onPress={save}
                     disabled={loading}
                 >
@@ -122,7 +123,7 @@ export default function IdeaGeneratorScreen({ navigation }: { navigation: any })
 
 /* ---------- Styles---------- */
 const styles = StyleSheet.create({
-    safe: { flex: 1, backgroundColor: "#e0e3fa" },
+    safe: {flex: 1, backgroundColor: "#e0e3fa"},
 
 
     container: {
@@ -139,9 +140,9 @@ const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "space-between",
     },
-    backBtn: { padding: 8 },
-    backArrow: { fontSize: 22, color: "#323549" },
-    headerTitle: { fontSize: 20, fontWeight: "700", color: "#323549" },
+    backBtn: {padding: 8},
+    backArrow: {fontSize: 22, color: "#323549"},
+    headerTitle: {fontSize: 20, fontWeight: "700", color: "#323549"},
 
     middle: {
         flexGrow: 1,
@@ -156,16 +157,16 @@ const styles = StyleSheet.create({
         rowGap: 12,
         paddingHorizontal: 2,
     },
-    row: { width: "45%", flexDirection: "row", alignItems: "center", gap: 8 },
+    row: {width: "45%", flexDirection: "row", alignItems: "center", gap: 8},
     checkbox: {
         width: 26, height: 26, borderRadius: 7,
         borderWidth: 2, borderColor: "#323549",
         alignItems: "center", justifyContent: "center",
         backgroundColor: "#adb9ef",
     },
-    checkboxOn: { backgroundColor: "#323549" },
-    checkmark: { color: "white", fontWeight: "800" },
-    catLabel: { color: "#323549", fontSize: 16, fontWeight: "500" },
+    checkboxOn: {backgroundColor: "#323549"},
+    checkmark: {color: "white", fontWeight: "800"},
+    catLabel: {color: "#323549", fontSize: 16, fontWeight: "500"},
 
     primaryBtn: {
         alignSelf: "stretch",
@@ -174,7 +175,7 @@ const styles = StyleSheet.create({
         borderRadius: 16,
         alignItems: "center",
     },
-    primaryText: { color: "#fff", fontWeight: "700", fontSize: 16 },
+    primaryText: {color: "#fff", fontWeight: "700", fontSize: 16},
 
     resultBox: {
         borderRadius: 20,
@@ -186,7 +187,7 @@ const styles = StyleSheet.create({
         justifyContent: "center",
         marginBottom: 90,
     },
-    resultText: { color: "#323549", fontSize: 18, lineHeight: 24 },
+    resultText: {color: "#323549", fontSize: 18, lineHeight: 24},
 
     secondaryBtn: {
         alignSelf: "stretch",
@@ -197,5 +198,5 @@ const styles = StyleSheet.create({
         borderWidth: 2,
         alignItems: "center",
     },
-    secondaryText: { color: "#323549", fontWeight: "800", fontSize: 16 },
+    secondaryText: {color: "#323549", fontWeight: "800", fontSize: 16},
 });

@@ -1,8 +1,8 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, Pressable, StyleSheet, Alert } from "react-native";
+import React, {useEffect, useMemo, useRef, useState} from "react";
+import {View, Text, Pressable, StyleSheet, Alert} from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-export default function PromptOfDayScreen({ navigation }: { navigation: any }) {
+export default function PromptOfDayScreen({navigation}: { navigation: any }) {
     type DayEntry = { dateKey: string; prompt: string; palette: string[]; savedAt?: number; type: "daily" };
 
     const [entry, setEntry] = useState<DayEntry | null>(null);
@@ -54,7 +54,7 @@ export default function PromptOfDayScreen({ navigation }: { navigation: any }) {
         try {
             const raw = await AsyncStorage.getItem("galerie");
             const liste: DayEntry[] = raw ? JSON.parse(raw) : [];
-            const item: DayEntry = { ...entry, savedAt: Date.now(), type: "daily" };
+            const item: DayEntry = {...entry, savedAt: Date.now(), type: "daily"};
             // pro Datum nur einen Eintrag
             const next = [item, ...liste.filter((x) => x.dateKey !== entry.dateKey)];
             await AsyncStorage.setItem("galerie", JSON.stringify(next));
@@ -72,7 +72,7 @@ export default function PromptOfDayScreen({ navigation }: { navigation: any }) {
                     <Text style={styles.backArrow}>←</Text>
                 </Pressable>
                 <Text style={styles.headerTitle}>Idee des Tages</Text>
-                <View style={{ width: 28 }} />
+                <View style={{width: 28}}/>
             </View>
 
             <View style={styles.content}>
@@ -80,11 +80,10 @@ export default function PromptOfDayScreen({ navigation }: { navigation: any }) {
                     <Text style={styles.promptText}>{entry.prompt}</Text>
                     <Text style={styles.promptSub}>für den {entry.dateKey}</Text>
                 </View>
-
                 <View style={styles.paletteWrap}>
                     <View style={styles.paletteBox}>
                         {entry.palette.map((c, i) => (
-                            <View key={i} style={[styles.farbe, { backgroundColor: c }]} />
+                            <View key={i} style={[styles.farbe, {backgroundColor: c}]}/>
                         ))}
                     </View>
                     <View style={styles.hexRow}>
@@ -94,8 +93,6 @@ export default function PromptOfDayScreen({ navigation }: { navigation: any }) {
                     </View>
                     <Text style={styles.hint}>⏱ {countdown}</Text>
                 </View>
-
-                {/* Aktionen unten (nur speichern) */}
                 <View style={styles.actions}>
                     <Pressable style={styles.secondaryBtn} onPress={speichern}>
                         <Text style={styles.secondaryText}>speichern</Text>
@@ -113,13 +110,13 @@ async function getDailyPrompt(date: Date, seed: number): Promise<string> {
     const dateKey = date.toISOString().slice(0, 10);
     const cacheKey = `@daily_prompt:${dateKey}`;
 
-    // 1) Cache prüfen
     const cached = await AsyncStorage.getItem(cacheKey);
     if (cached) {
         try {
-            const { prompt } = JSON.parse(cached);
+            const {prompt} = JSON.parse(cached);
             if (typeof prompt === "string" && prompt.trim()) return prompt;
-        } catch {}
+        } catch {
+        }
     }
 
     // 2) API (OpenAI-kompatibel von Pollinations)
@@ -128,7 +125,7 @@ async function getDailyPrompt(date: Date, seed: number): Promise<string> {
             model: "openai",
             seed: seed % 100000, // stabil pro Tag
             messages: [
-                { role: "system", content: "Du gibst kurze, prägnante Kunst-Ideen (Deutsch)." },
+                {role: "system", content: "Du gibst kurze, prägnante Kunst-Ideen (Deutsch)."},
                 {
                     role: "user",
                     content: [
@@ -142,7 +139,7 @@ async function getDailyPrompt(date: Date, seed: number): Promise<string> {
 
         const res = await fetch("https://text.pollinations.ai/openai", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {"Content-Type": "application/json"},
             body: JSON.stringify(body),
         });
 
@@ -151,7 +148,7 @@ async function getDailyPrompt(date: Date, seed: number): Promise<string> {
             const content = json?.choices?.[0]?.message?.content?.trim?.();
             if (content) {
                 const prompt = sanitize(content);
-                await AsyncStorage.setItem(cacheKey, JSON.stringify({ prompt }));
+                await AsyncStorage.setItem(cacheKey, JSON.stringify({prompt}));
                 return prompt;
             }
         }
@@ -160,7 +157,7 @@ async function getDailyPrompt(date: Date, seed: number): Promise<string> {
 
     // 3) Lokaler Fallback (deterministisch aus seed)
     const prompt = localPromptFromSeed(seed);
-    await AsyncStorage.setItem(cacheKey, JSON.stringify({ prompt }));
+    await AsyncStorage.setItem(cacheKey, JSON.stringify({prompt}));
     return prompt;
 }
 
@@ -185,6 +182,7 @@ function seedFromDate(d: Date) {
     s ^= 0x9e3779b9;
     return s >>> 0;
 }
+
 function mulberry32(seed: number) {
     let t = seed >>> 0;
     return function () {
@@ -194,6 +192,7 @@ function mulberry32(seed: number) {
         return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
     };
 }
+
 function hslToHex(h: number, s: number, l: number): string {
     const a = s * Math.min(l, 1 - l);
     const f = (n: number) => {
@@ -203,6 +202,7 @@ function hslToHex(h: number, s: number, l: number): string {
     };
     return `#${f(0)}${f(8)}${f(4)}`.toUpperCase();
 }
+
 function generatePalette(seed: number, count = 5) {
     const rnd = mulberry32(seed);
     const baseHue = Math.floor(rnd() * 360);
@@ -215,22 +215,21 @@ function generatePalette(seed: number, count = 5) {
     }
     return arr;
 }
+
 function nextMidnight() {
     const n = new Date();
     n.setHours(24, 0, 0, 0);
     return n.getTime();
 }
 
-// vorher war makeEntryFor synchron – jetzt asynchron wegen API
 async function makeEntryForAsync(d: Date) {
     const dateKey = d.toISOString().slice(0, 10);
     const seed = seedFromDate(d);
     const prompt = await getDailyPrompt(d, seed);
     const palette = generatePalette(seed);
-    return { dateKey, prompt, palette, type: "daily" as const };
+    return {dateKey, prompt, palette, type: "daily" as const};
 }
 
-/* ---------------- kleine Utils ---------------- */
 function sanitize(s: string) {
     return s.replace(/\s+/g, " ").replace(/^[\"'«»„”“]+|[\"'«»„”“]+$/g, "").trim();
 }
@@ -252,11 +251,11 @@ const styles = StyleSheet.create({
         justifyContent: "space-between",
         marginBottom: 18,
     },
-    backBtn: { padding: 6 },
-    backArrow: { fontSize: 22, color: "#4c0e0e" },
-    headerTitle: { fontSize: 20, fontWeight: "600", color: "#4c0e0e" },
+    backBtn: {padding: 6},
+    backArrow: {fontSize: 22, color: "#4c0e0e"},
+    headerTitle: {fontSize: 20, fontWeight: "600", color: "#4c0e0e"},
 
-    content: { flex: 1, justifyContent: "space-between" },
+    content: {flex: 1, justifyContent: "space-between"},
 
     promptBox: {
         borderRadius: 20,
@@ -266,10 +265,10 @@ const styles = StyleSheet.create({
         minHeight: 160,
         backgroundColor: "rgb(255,234,234)",
     },
-    promptText: { color: "#4c0e0e", fontSize: 18, fontWeight: "600", lineHeight: 24 },
-    promptSub: { color: "#4c0e0e", opacity: 0.7, marginTop: 6 },
+    promptText: {color: "#4c0e0e", fontSize: 18, fontWeight: "600", lineHeight: 24},
+    promptSub: {color: "#4c0e0e", opacity: 0.7, marginTop: 6},
 
-    paletteWrap: { marginTop: 16, marginBottom: 12 },
+    paletteWrap: {marginTop: 16, marginBottom: 12},
     paletteBox: {
         flexDirection: "row",
         borderRadius: 20,
@@ -279,7 +278,7 @@ const styles = StyleSheet.create({
         height: 140,
         alignSelf: "stretch",
     },
-    farbe: { flex: 1 },
+    farbe: {flex: 1},
 
     hexRow: {
         flexDirection: "row",
@@ -287,9 +286,9 @@ const styles = StyleSheet.create({
         marginTop: 12,
         paddingHorizontal: 6,
     },
-    hexText: { fontWeight: "600", color: "#4c0e0e" },
+    hexText: {fontWeight: "600", color: "#4c0e0e"},
 
-    actions: { gap: 12, alignItems: "center" },
+    actions: {gap: 12, alignItems: "center"},
 
     secondaryBtn: {
         alignSelf: "stretch",
@@ -301,7 +300,7 @@ const styles = StyleSheet.create({
         alignItems: "center",
         marginBottom: 50,
     },
-    secondaryText: { color: "#4c0e0e", fontWeight: "700", fontSize: 16 },
+    secondaryText: {color: "#4c0e0e", fontWeight: "700", fontSize: 16},
 
-    hint: { textAlign: "center", color: "#4B5563", marginTop: 6 },
+    hint: {textAlign: "center", color: "#4B5563", marginTop: 6},
 });

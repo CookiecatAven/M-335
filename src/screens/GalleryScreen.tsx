@@ -1,7 +1,7 @@
-import React, { useCallback, useState } from "react";
-import { View, Text, StyleSheet, Pressable, FlatList, Alert } from "react-native";
+import React, {useCallback, useState} from "react";
+import {View, Text, StyleSheet, Pressable, FlatList, Alert} from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useFocusEffect } from "@react-navigation/native";
+import {useFocusEffect} from "@react-navigation/native";
 
 type GalleryItem = {
     id: string;
@@ -14,7 +14,7 @@ type GalleryItem = {
     raw: any;
 };
 
-export default function GalleryScreen({ navigation }: { navigation: any }) {
+export default function GalleryScreen({navigation}: { navigation: any }) {
     const [items, setItems] = useState<GalleryItem[]>([]);
 
     useFocusEffect(
@@ -86,8 +86,8 @@ export default function GalleryScreen({ navigation }: { navigation: any }) {
 
     const confirmDelete = (item: GalleryItem) => {
         Alert.alert("Löschen?", "Eintrag wirklich löschen?", [
-            { text: "Abbrechen", style: "cancel" },
-            { text: "Löschen", style: "destructive", onPress: () => handleDelete(item) },
+            {text: "Abbrechen", style: "cancel"},
+            {text: "Löschen", style: "destructive", onPress: () => handleDelete(item)},
         ]);
     };
 
@@ -130,21 +130,19 @@ export default function GalleryScreen({ navigation }: { navigation: any }) {
                 await AsyncStorage.setItem("galerie", JSON.stringify(next));
             }
 
-            // lokal entfernen
             setItems((prev) => prev.filter((it) => it.id !== item.id));
         } catch (e) {
             Alert.alert("Fehler", "Konnte den Eintrag nicht löschen.");
         }
     };
 
-    const renderItem = ({ item }: { item: GalleryItem }) => (
+    const renderItem = ({item}: { item: GalleryItem }) => (
         <View style={styles.card}>
             <View style={styles.cardHeader}>
                 <Text style={styles.cardTitle}>
                     {item.type === "palette" ? "Palette" : item.type === "daily" ? "Idee des Tages" : "Idee"}
                 </Text>
 
-                {/* Datum + Mülleimer rechts */}
                 <View style={styles.headerRight}>
                     <Text style={styles.cardDate}>{formatDate(item.date)}</Text>
                     <Pressable onPress={() => confirmDelete(item)} hitSlop={10} style={styles.trashBtn}>
@@ -157,7 +155,7 @@ export default function GalleryScreen({ navigation }: { navigation: any }) {
                 <>
                     <View style={styles.strip}>
                         {item.previewColors.map((c, i) => (
-                            <View key={`${c}-${i}`} style={[styles.swatch, { backgroundColor: c }]} />
+                            <View key={`${c}-${i}`} style={[styles.swatch, {backgroundColor: c}]}/>
                         ))}
                     </View>
                     <View style={styles.hexRow}>
@@ -175,13 +173,11 @@ export default function GalleryScreen({ navigation }: { navigation: any }) {
                     {item.ideaText}
                 </Text>
             )}
-
             {!!item.subtitle && !item.previewColors && (
                 <Text numberOfLines={1} style={styles.cardSubtitle}>{item.subtitle}</Text>
             )}
         </View>
     );
-
     return (
         <View style={styles.container}>
             <View style={styles.header}>
@@ -189,7 +185,7 @@ export default function GalleryScreen({ navigation }: { navigation: any }) {
                     <Text style={styles.backArrow}>←</Text>
                 </Pressable>
                 <Text style={styles.headerTitle}>Galerie</Text>
-                <View style={{ width: 28 }} />
+                <View style={{width: 28}}/>
             </View>
 
             {items.length === 0 ? (
@@ -203,7 +199,7 @@ export default function GalleryScreen({ navigation }: { navigation: any }) {
                     keyExtractor={(it) => it.id}
                     renderItem={renderItem}
                     contentContainerStyle={styles.listContent}
-                    ItemSeparatorComponent={() => <View style={{ height: 14 }} />}
+                    ItemSeparatorComponent={() => <View style={{height: 14}}/>}
                     showsVerticalScrollIndicator={false}
                 />
             )}
@@ -217,6 +213,7 @@ function titleFromIdea(s: string = "") {
     const words = clean.split(" ");
     return words.slice(0, Math.min(3, words.length)).join(" ") || "Idee";
 }
+
 function formatDate(ms: number) {
     try {
         const d = new Date(ms);
@@ -225,7 +222,6 @@ function formatDate(ms: number) {
         return "";
     }
 }
-
 
 const styles = StyleSheet.create({
     container: {
@@ -244,9 +240,9 @@ const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "space-between",
     },
-    backBtn: { padding: 8 },
-    backArrow: { fontSize: 22, color: "#2c033e" },
-    headerTitle: { fontSize: 20, fontWeight: "700", color: "#2c033e" },
+    backBtn: {padding: 8},
+    backArrow: {fontSize: 22, color: "#2c033e"},
+    headerTitle: {fontSize: 20, fontWeight: "700", color: "#2c033e"},
 
     listContent: {
         paddingTop: 6,
@@ -267,12 +263,12 @@ const styles = StyleSheet.create({
         justifyContent: "space-between",
         alignItems: "baseline",
     },
-    headerRight: { flexDirection: "row", alignItems: "center", gap: 8 },
-    cardTitle: { color: "#2c033e", fontWeight: "800", fontSize: 16 },
-    cardDate: { color: "#2c033e", opacity: 0.7 },
+    headerRight: {flexDirection: "row", alignItems: "center", gap: 8},
+    cardTitle: {color: "#2c033e", fontWeight: "800", fontSize: 16},
+    cardDate: {color: "#2c033e", opacity: 0.7},
 
-    trashBtn: { paddingVertical: 2, paddingHorizontal: 4 },
-    trashIcon: { fontSize: 16, color: "#2c033e" },
+    trashBtn: {paddingVertical: 2, paddingHorizontal: 4},
+    trashIcon: {fontSize: 16, color: "#2c033e"},
 
     strip: {
         flexDirection: "row",
@@ -293,11 +289,11 @@ const styles = StyleSheet.create({
         marginTop: 6,
         paddingHorizontal: 2,
     },
-    hexText: { color: "#2c033e", fontWeight: "700", fontSize: 12 },
+    hexText: {color: "#2c033e", fontWeight: "700", fontSize: 12},
 
-    cardSubtitle: { color: "#2c033e", opacity: 0.9 },
+    cardSubtitle: {color: "#2c033e", opacity: 0.9},
 
-    empty: { flex: 1, alignItems: "center", justifyContent: "center" },
-    emptyText: { color: "#2c033e", fontWeight: "700", fontSize: 16 },
-    emptyText2: { color: "#2c033e", opacity: 0.8, marginTop: 6 },
+    empty: {flex: 1, alignItems: "center", justifyContent: "center"},
+    emptyText: {color: "#2c033e", fontWeight: "700", fontSize: 16},
+    emptyText2: {color: "#2c033e", opacity: 0.8, marginTop: 6},
 });

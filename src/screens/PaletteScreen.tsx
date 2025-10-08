@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, {useEffect, useRef, useState} from "react";
 import {
     View,
     Text,
@@ -8,9 +8,9 @@ import {
     Alert,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Accelerometer } from "expo-sensors";
+import {Accelerometer} from "expo-sensors";
 
-export default function PaletteScreen({ navigation }: { navigation: any }) {
+export default function PaletteScreen({navigation}: { navigation: any }) {
     const [farben, setFarben] = useState<string[]>([
         "#D1FAE5",
         "#d2b4ea",
@@ -29,7 +29,7 @@ export default function PaletteScreen({ navigation }: { navigation: any }) {
     // Schüttelerkennung
     useEffect(() => {
         Accelerometer.setUpdateInterval(100);
-        const sub = Accelerometer.addListener(({ x, y, z }) => {
+        const sub = Accelerometer.addListener(({x, y, z}) => {
             const beschleunigung = Math.sqrt(x * x + y * y + z * z);
             const jetzt = Date.now();
             if (beschleunigung > 1.6 && jetzt - letzteBewegung.current > 1200) {
@@ -54,7 +54,7 @@ export default function PaletteScreen({ navigation }: { navigation: any }) {
 
     const speichern = async () => {
         try {
-            const eintrag = { farben, datum: new Date().toISOString() };
+            const eintrag = {farben, datum: new Date().toISOString()};
             const vorhanden = await AsyncStorage.getItem("paletten");
             const liste = vorhanden ? JSON.parse(vorhanden) : [];
             liste.unshift(eintrag);
@@ -78,7 +78,7 @@ export default function PaletteScreen({ navigation }: { navigation: any }) {
                     <Text style={styles.backArrow}>←</Text>
                 </Pressable>
                 <Text style={styles.headerTitle}>Farbpalette</Text>
-                <View style={{ width: 28 }} />
+                <View style={{width: 28}}/>
             </View>
 
             {/* Inhalt: große Palette + Buttons unten */}
@@ -87,10 +87,10 @@ export default function PaletteScreen({ navigation }: { navigation: any }) {
                 <View style={styles.paletteWrap}>
                     <View style={styles.paletteBox}>
                         {farben.map((c, i) => (
-                            <View key={i} style={[styles.farbe, { backgroundColor: c }]} />
+                            <View key={i} style={[styles.farbe, {backgroundColor: c}]}/>
                         ))}
                     </View>
-                    {/* Optional: Hex-Werte unter der Palette */}
+                    {/* Hex-Werte unter der Palette */}
                     <View style={styles.hexRow}>
                         {farben.map((c, i) => (
                             <Text key={i} style={styles.hexText}>{c.toUpperCase()}</Text>
@@ -98,18 +98,14 @@ export default function PaletteScreen({ navigation }: { navigation: any }) {
                     </View>
                     <Text style={styles.hint}>💡 Tipp: Gerät schütteln → neue Palette</Text>
                 </View>
-
-                {/* Aktionen unten */}
                 <View style={styles.actions}>
                     <Pressable style={styles.primaryBtn} onPress={neueZufallsPalette} disabled={laden}>
-                        {laden ? <ActivityIndicator /> : <Text style={styles.primaryText}>Zufällige Palette</Text>}
+                        {laden ? <ActivityIndicator/> : <Text style={styles.primaryText}>Zufällige Palette</Text>}
                     </Pressable>
 
                     <Pressable style={styles.secondaryBtn} onPress={speichern} disabled={laden}>
                         <Text style={styles.secondaryText}>speichern</Text>
                     </Pressable>
-
-
                 </View>
             </View>
         </View>
@@ -139,7 +135,6 @@ function generiereZufaelligePalette(anzahl: number = 5): string[] {
             result.push(hex);
         }
     }
-
     // Falls nicht genug gefunden: auffüllen
     while (result.length < anzahl) {
         const h = Math.floor(Math.random() * 360);
@@ -153,7 +148,7 @@ function generiereZufaelligePalette(anzahl: number = 5): string[] {
 function hexToRgb(hex: string) {
     const clean = hex.replace("#", "");
     const bigint = parseInt(clean, 16);
-    return { r: (bigint >> 16) & 255, g: (bigint >> 8) & 255, b: bigint & 255 };
+    return {r: (bigint >> 16) & 255, g: (bigint >> 8) & 255, b: bigint & 255};
 }
 
 function rgbDistance(a: { r: number; g: number; b: number }, b: { r: number; g: number; b: number }) {
@@ -183,15 +178,15 @@ const styles = StyleSheet.create({
     },
 
     header: {
-        marginTop:20,
+        marginTop: 20,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
         marginBottom: 18,
     },
-    backBtn: { padding: 6 },
-    backArrow: { fontSize: 22, color: "#2d4c44" },
-    headerTitle: { fontSize: 20, fontWeight: "600", color: "#2d4c44" },
+    backBtn: {padding: 6},
+    backArrow: {fontSize: 22, color: "#2d4c44"},
+    headerTitle: {fontSize: 20, fontWeight: "600", color: "#2d4c44"},
 
     content: {
         flex: 1,
@@ -214,7 +209,7 @@ const styles = StyleSheet.create({
         minHeight: 260,
         alignSelf: "stretch",
     },
-    farbe: { flex: 1 },
+    farbe: {flex: 1},
 
     hexRow: {
         flexDirection: "row",
@@ -222,7 +217,7 @@ const styles = StyleSheet.create({
         marginTop: 12,
         paddingHorizontal: 6,
     },
-    hexText: { fontWeight: "600", color: "#2d4c44" },
+    hexText: {fontWeight: "600", color: "#2d4c44"},
 
     actions: {
         gap: 12,
@@ -235,7 +230,7 @@ const styles = StyleSheet.create({
         borderRadius: 14,
         alignItems: "center",
     },
-    primaryText: { color: "#fff", fontWeight: "600", fontSize: 16 },
+    primaryText: {color: "#fff", fontWeight: "600", fontSize: 16},
 
     secondaryBtn: {
         alignSelf: "stretch",
@@ -247,7 +242,7 @@ const styles = StyleSheet.create({
         alignItems: "center",
         marginBottom: 50,
     },
-    secondaryText: { color: "#2d4c44", fontWeight: "700", fontSize: 16 },
+    secondaryText: {color: "#2d4c44", fontWeight: "700", fontSize: 16},
 
-    hint: { textAlign: "center", color: "#4B5563", marginTop: 4, marginBottom: 4 },
+    hint: {textAlign: "center", color: "#4B5563", marginTop: 4, marginBottom: 4},
 });

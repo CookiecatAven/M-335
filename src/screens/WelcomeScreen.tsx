@@ -1,13 +1,12 @@
 import React from "react";
-import { View, Text, StyleSheet, Pressable } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../navigation/RootNavigator";
+import {View, Text, StyleSheet, Pressable} from "react-native";
+import {LinearGradient} from "expo-linear-gradient";
+import {NativeStackScreenProps} from "@react-navigation/native-stack";
+import {RootStackParamList} from "../navigation/RootNavigator";
 
-// @ts-ignore
 type Props = NativeStackScreenProps<RootStackParamList, "Welcome">;
 
-export default function WelcomeScreen({ navigation }: Props) {
+export default function WelcomeScreen({navigation}: Props) {
     return (
         <LinearGradient colors={["#340a47", "#5f2775", "#b971d6"]} style={styles.container}>
             <View style={styles.content}>
@@ -24,10 +23,10 @@ export default function WelcomeScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, padding: 24 },
-    content: { flex: 1, justifyContent: "center", alignItems: "center", gap: 16 },
-    title: { color: "#fff", fontSize: 40, fontWeight: "800" },
-    subtitle: { color: "rgba(255,255,255,0.9)", textAlign: "center" },
-    button: { backgroundColor: "#ffffff", paddingHorizontal: 20, paddingVertical: 12, borderRadius: 14 },
-    buttonText: { color: "#0b0f1a", fontWeight: "700" }
+    container: {flex: 1, padding: 24},
+    content: {flex: 1, justifyContent: "center", alignItems: "center", gap: 16},
+    title: {color: "#fff", fontSize: 40, fontWeight: "800"},
+    subtitle: {color: "rgba(255,255,255,0.9)", textAlign: "center"},
+    button: {backgroundColor: "#ffffff", paddingHorizontal: 20, paddingVertical: 12, borderRadius: 14},
+    buttonText: {color: "#0b0f1a", fontWeight: "700"}
 });

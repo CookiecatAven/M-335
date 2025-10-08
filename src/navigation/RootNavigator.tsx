@@ -10,6 +10,7 @@ import GalleryScreen from "../screens/GalleryScreen";
 import WelcomeScreen from "../screens/WelcomeScreen";
 
 export type RootStackParamList = {
+    Welcome: undefined;
     Home: undefined;
     PromptOfDay: undefined;
     Palette: undefined;
@@ -20,9 +21,7 @@ export type RootStackParamList = {
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function RootNavigator() {
-    // @ts-ignore
-    // @ts-ignore
-    // @ts-ignore
+
     return (
         <NavigationContainer>
             <Stack.Navigator screenOptions={{ headerShown: false }}>
