@@ -219,7 +219,7 @@ export default function GalleryScreen({navigation}: { navigation: any }) {
 }
 
 /* ---------- helpers ---------- */
-function titleFromIdea(s: string = "") {
+export function titleFromIdea(s: string = "") {
     const clean = s.replace(/\s+/g, " ").trim();
     const words = clean.split(" ");
     return words.slice(0, Math.min(3, words.length)).join(" ") || "Idee";

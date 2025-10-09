@@ -188,7 +188,7 @@ function localPromptFromSeed(seed: number) {
 }
 
 /* ---------------- Farbpalette & Seed ---------------- */
-function seedFromDate(d: Date) {
+export function seedFromDate(d: Date) {
     const yyyy = d.getFullYear();
     const mm = d.getMonth() + 1;
     const dd = d.getDate();
@@ -207,7 +207,7 @@ function mulberry32(seed: number) {
     };
 }
 
-function hslToHex(h: number, s: number, l: number): string {
+export function hslToHex(h: number, s: number, l: number): string {
     const a = s * Math.min(l, 1 - l);
     const f = (n: number) => {
         const k = (n + h / 30) % 12;
@@ -223,7 +223,7 @@ function hslToHex(h: number, s: number, l: number): string {
  * @param seed - Number to seed the pseudo-random algorithm
  * @param count - Number of colors to produce (default 5)
  */
-function generatePalette(seed: number, count = 5) {
+export function generatePalette(seed: number, count = 5) {
     const rnd = mulberry32(seed);
     const baseHue = Math.floor(rnd() * 360);
     const arr: string[] = [];
@@ -250,7 +250,7 @@ async function makeEntryForAsync(d: Date) {
     return {dateKey, prompt, palette, type: "daily" as const};
 }
 
-function sanitize(s: string) {
+export function sanitize(s: string) {
     return s.replace(/\s+/g, " ").replace(/^[\"'«»„”“]+|[\"'«»„”“]+$/g, "").trim();
 }
 
