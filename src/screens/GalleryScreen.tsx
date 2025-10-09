@@ -1,9 +1,16 @@
+/**
+ * GalleryScreen
+ * Aggregates saved items (daily prompts, ideas, and palettes) in a single list.
+ */
 import React, {useCallback, useState} from "react";
 import {View, Text, StyleSheet, Pressable, FlatList, Alert} from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {useFocusEffect} from "@react-navigation/native";
 
-type GalleryItem = {
+/**
+ * Normalized gallery item for rendering.
+ */
+ type GalleryItem = {
     id: string;
     type: "palette" | "daily" | "idea";
     title: string;
@@ -14,6 +21,10 @@ type GalleryItem = {
     raw: any;
 };
 
+/**
+ * Screen to view and delete saved items.
+ * @param navigation - Navigation object for back navigation
+ */
 export default function GalleryScreen({navigation}: { navigation: any }) {
     const [items, setItems] = useState<GalleryItem[]>([]);
 
@@ -27,7 +38,7 @@ export default function GalleryScreen({navigation}: { navigation: any }) {
                     return Number.isNaN(n) ? fallback : n;
                 };
 
-                // 1) "galerie": daily + idea
+                // 1) "gallery": daily + idea
                 const rawG = await AsyncStorage.getItem("galerie");
                 const g = rawG ? JSON.parse(rawG) : [];
                 for (const x of g) {
@@ -57,7 +68,7 @@ export default function GalleryScreen({navigation}: { navigation: any }) {
                     }
                 }
 
-                // 2) "paletten": aus Paletten-Screen
+                // 2) "paletten": from Palette screen
                 const rawP = await AsyncStorage.getItem("paletten");
                 const p = rawP ? JSON.parse(rawP) : [];
                 for (const x of p) {
@@ -94,11 +105,11 @@ export default function GalleryScreen({navigation}: { navigation: any }) {
     const handleDelete = async (item: GalleryItem) => {
         try {
             if (item.type === "palette") {
-                // aus "paletten" löschen
+                // delete from "paletten"
                 const raw = await AsyncStorage.getItem("paletten");
                 const arr = raw ? JSON.parse(raw) : [];
                 const next = arr.filter((e: any) => {
-                    // match per datum oder farben-array
+                    // match by date or colors array
                     const sameDatum = e?.datum === item.raw?.datum;
                     const sameColors =
                         Array.isArray(e?.farben) &&
@@ -108,7 +119,7 @@ export default function GalleryScreen({navigation}: { navigation: any }) {
                 });
                 await AsyncStorage.setItem("paletten", JSON.stringify(next));
             } else {
-                // aus "galerie" löschen (daily/idea)
+                // delete from "galerie" (daily/idea)
                 const raw = await AsyncStorage.getItem("galerie");
                 const arr = raw ? JSON.parse(raw) : [];
                 const next = arr.filter((e: any) => {

@@ -1,3 +1,7 @@
+/**
+ * Root navigation setup for MoodArt using React Navigation native stack.
+ * Defines route names and maps them to screen components.
+ */
 import React from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
@@ -9,6 +13,9 @@ import IdeaGeneratorScreen from "../screens/IdeaGeneratorScreen";
 import GalleryScreen from "../screens/GalleryScreen";
 import WelcomeScreen from "../screens/WelcomeScreen";
 
+/**
+ * Route list for the app. Use with NativeStackScreenProps for typed navigation.
+ */
 export type RootStackParamList = {
     Welcome: undefined;
     Home: undefined;
@@ -20,8 +27,11 @@ export type RootStackParamList = {
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
+/**
+ * Provides the navigation container and stack navigator for the app.
+ * @returns React element containing the stack and screens
+ */
 export default function RootNavigator() {
-
     return (
         <NavigationContainer>
             <Stack.Navigator screenOptions={{ headerShown: false }}>

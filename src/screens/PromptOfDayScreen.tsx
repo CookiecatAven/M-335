@@ -1,14 +1,23 @@
+/**
+ * PromptOfDayScreen
+ * Shows a deterministic daily prompt with a generated color palette.
+ * Refreshes automatically at midnight and allows saving to the gallery.
+ */
 import React, {useEffect, useMemo, useRef, useState} from "react";
 import {View, Text, Pressable, StyleSheet, Alert} from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
+/**
+ * Screen component for the daily prompt.
+ * @param navigation - Navigation object for going back
+ */
 export default function PromptOfDayScreen({navigation}: { navigation: any }) {
     type DayEntry = { dateKey: string; prompt: string; palette: string[]; savedAt?: number; type: "daily" };
 
     const [entry, setEntry] = useState<DayEntry | null>(null);
     const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
     const midnightRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const [tick, setTick] = useState(0); // für Countdown
+    const [tick, setTick] = useState(0); // for countdown
 
     useEffect(() => {
         let isMounted = true;
@@ -18,13 +27,13 @@ export default function PromptOfDayScreen({navigation}: { navigation: any }) {
             const e = await makeEntryForAsync(now);
             if (isMounted) setEntry(e);
 
-            // Wechsel exakt um 00:00
+            // Switch exactly at midnight
             midnightRef.current = setTimeout(async () => {
                 const fresh = await makeEntryForAsync(new Date());
                 if (isMounted) setEntry(fresh);
             }, nextMidnight() - now.getTime());
 
-            // Countdown alle 30s aktualisieren
+            // Update countdown every 30 seconds
             tickRef.current = setInterval(() => setTick((t) => t + 1), 30_000);
         };
 
@@ -55,7 +64,7 @@ export default function PromptOfDayScreen({navigation}: { navigation: any }) {
             const raw = await AsyncStorage.getItem("galerie");
             const liste: DayEntry[] = raw ? JSON.parse(raw) : [];
             const item: DayEntry = {...entry, savedAt: Date.now(), type: "daily"};
-            // pro Datum nur einen Eintrag
+            // one entry per date
             const next = [item, ...liste.filter((x) => x.dateKey !== entry.dateKey)];
             await AsyncStorage.setItem("galerie", JSON.stringify(next));
             Alert.alert("Gespeichert", "Die Idee des Tages wurde gespeichert!");
@@ -105,7 +114,12 @@ export default function PromptOfDayScreen({navigation}: { navigation: any }) {
 
 /* ---------------- Pollinations + Fallback ---------------- */
 
-// Prompt per API oder Fallback generieren (deterministisch pro Datum)
+/**
+ * Returns a one-sentence daily prompt.
+ * Tries Pollinations (OpenAI-compatible) first and falls back to a local deterministic generator.
+ * @param date - Date used to derive the day cache key
+ * @param seed - Seed used to keep results stable for the same day
+ */
 async function getDailyPrompt(date: Date, seed: number): Promise<string> {
     const dateKey = date.toISOString().slice(0, 10);
     const cacheKey = `@daily_prompt:${dateKey}`;
@@ -119,11 +133,11 @@ async function getDailyPrompt(date: Date, seed: number): Promise<string> {
         }
     }
 
-    // 2) API (OpenAI-kompatibel von Pollinations)
+    // 2) API (OpenAI-compatible via Pollinations)
     try {
         const body = {
             model: "openai",
-            seed: seed % 100000, // stabil pro Tag
+            seed: seed % 100000, // stable per day
             messages: [
                 {role: "system", content: "Du gibst kurze, prägnante Kunst-Ideen (Deutsch)."},
                 {
@@ -155,13 +169,13 @@ async function getDailyPrompt(date: Date, seed: number): Promise<string> {
     } catch (e) {
     }
 
-    // 3) Lokaler Fallback (deterministisch aus seed)
+    // 3) Local fallback (deterministic from seed)
     const prompt = localPromptFromSeed(seed);
     await AsyncStorage.setItem(cacheKey, JSON.stringify({prompt}));
     return prompt;
 }
 
-// Fallback-Prompt lokal zusammenbauen (deterministisch)
+// Build fallback prompt locally (deterministic)
 function localPromptFromSeed(seed: number) {
     const rnd = mulberry32(seed);
     const subjects = ["Astronaut", "Katze", "Roboter", "Bergdorf", "Tänzerin", "Fuchs", "Uhrmacher", "Taucher"];
@@ -203,6 +217,12 @@ function hslToHex(h: number, s: number, l: number): string {
     return `#${f(0)}${f(8)}${f(4)}`.toUpperCase();
 }
 
+/**
+ * Generates a 5-color palette in HEX based on a numeric seed.
+ * Uses HSL variations to create pleasant, varied palettes.
+ * @param seed - Number to seed the pseudo-random algorithm
+ * @param count - Number of colors to produce (default 5)
+ */
 function generatePalette(seed: number, count = 5) {
     const rnd = mulberry32(seed);
     const baseHue = Math.floor(rnd() * 360);

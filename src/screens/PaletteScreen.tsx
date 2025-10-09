@@ -1,3 +1,7 @@
+/**
+ * PaletteScreen
+ * Lets users generate random color palettes (incl. shake-to-reroll) and save them.
+ */
 import React, {useEffect, useRef, useState} from "react";
 import {
     View,
@@ -10,6 +14,10 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {Accelerometer} from "expo-sensors";
 
+/**
+ * Screen to explore and save color palettes.
+ * @param navigation - Navigation object for back navigation
+ */
 export default function PaletteScreen({navigation}: { navigation: any }) {
     const [farben, setFarben] = useState<string[]>([
         "#D1FAE5",
@@ -21,12 +29,12 @@ export default function PaletteScreen({navigation}: { navigation: any }) {
     const [laden, setLaden] = useState(false);
     const letzteBewegung = useRef(0);
 
-    // Beim ersten Öffnen gleich eine zufällige Palette
+    // On first open, immediately generate a random palette
     useEffect(() => {
         setFarben(generiereZufaelligePalette());
     }, []);
 
-    // Schüttelerkennung
+    // Shake detection
     useEffect(() => {
         Accelerometer.setUpdateInterval(100);
         const sub = Accelerometer.addListener(({x, y, z}) => {
@@ -43,7 +51,7 @@ export default function PaletteScreen({navigation}: { navigation: any }) {
     const neueZufallsPalette = async () => {
         try {
             setLaden(true);
-            // hier kein API-Call nötig – rein lokal
+            // no API call needed here — purely local
             setFarben(generiereZufaelligePalette());
         } catch (e) {
             Alert.alert("Fehler", "Konnte keine neue Palette erstellen.");
@@ -67,7 +75,7 @@ export default function PaletteScreen({navigation}: { navigation: any }) {
 
     const goBack = () => {
         if (navigation?.canGoBack?.()) navigation.goBack();
-        else navigation?.navigate?.("Welcome"); // anpassen, falls dein Home anders heißt
+        else navigation?.navigate?.("Welcome"); // adjust if your home route has a different name
     };
 
     return (
@@ -112,7 +120,7 @@ export default function PaletteScreen({navigation}: { navigation: any }) {
     );
 }
 
-/** Erzeugt eine harmonische, zufällige 5er-Palette (analoges Schema auf HSL-Basis) */
+/** Generate a harmonious random 5-color palette (analogous scheme based on HSL). */
 function generiereZufaelligePalette(anzahl: number = 5): string[] {
     const result: string[] = [];
     const threshold = 60;

@@ -1,3 +1,7 @@
+/**
+ * IdeaGeneratorScreen
+ * Lets users select categories and request a short idea via API, then save it.
+ */
 import React, {useMemo, useState} from "react";
 import {View, Text, Pressable, StyleSheet, ActivityIndicator, Alert} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
@@ -5,6 +9,10 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const CATEGORIES = ["Tiere", "Natur", "Fantasie", "Architektur", "Emotion", "Abstrakt"];
 
+/**
+ * Screen for generating a one-line idea.
+ * @param navigation - Navigation object for back navigation
+ */
 export default function IdeaGeneratorScreen({navigation}: { navigation: any }) {
     const [selected, setSelected] = useState<Record<string, boolean>>({});
     const [loading, setLoading] = useState(false);

@@ -1,3 +1,7 @@
+/**
+ * Home screen acts as the main menu for MoodArt.
+ * Provides navigation shortcuts to all core experiences.
+ */
 import React from "react";
 import {View, Text, StyleSheet, Pressable, Image} from "react-native";
 import {LinearGradient} from "expo-linear-gradient";
@@ -5,8 +9,14 @@ import type {NativeStackScreenProps} from "@react-navigation/native-stack";
 import type {RootStackParamList} from "../navigation/RootNavigator";
 
 
-type Props = NativeStackScreenProps<RootStackParamList, "Home">;
+/**
+ * Typed props for the Home screen.
+ */
+ type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 
+/**
+ * Simple button used in the home menu grid.
+ */
 function MenuButton({
                         label,
                         onPress,
@@ -22,12 +32,17 @@ function MenuButton({
     );
 }
 
+/**
+ * Main menu of the app.
+ * @param navigation - Navigation object used to open feature screens
+ */
 export default function HomeScreen({navigation}: Props) {
     return (
         <LinearGradient colors={["#340a47", "#5f2775", "#b971d6"]} style={styles.container}>
             <View style={styles.header}>
                 <Text style={styles.title}>MoodArt</Text>
 
+                {/* Hero/branding image at the top */}
                 <Image
                     source={require("../assets/images/Monster.png")}
                     style={styles.heroImage}
@@ -67,7 +82,7 @@ const styles = StyleSheet.create({
     title: {color: "white", fontSize: 32, fontWeight: "800", letterSpacing: 0.5},
     menu: {gap: 14, marginBottom: 40},
 
-    // Style für das Bild oben
+    // Style for the image at the top
     heroImage: {
         marginTop: 60,
         width: "100%",
