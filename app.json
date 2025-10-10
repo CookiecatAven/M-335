@@ -4,11 +4,11 @@
     "slug": "MoodArt",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/MoodArt.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/splash-icon.png",
+      "image": "./assets/MoodArt.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
@@ -17,14 +17,20 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
+        "foregroundImage": "./assets/MoodArtB.png",
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.cookiecataven.MoodArt"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/MoodArt.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "bbc3a6df-2cbc-4626-8f23-ef75d1981e39"
+      }
     }
   }
 }
